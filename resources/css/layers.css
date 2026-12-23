@@ -1,0 +1,11 @@
+/*
+ * Cascade-layer order must be declared before ANY stylesheet that names
+ * a layer loads — a layer's rank is fixed by the first stylesheet that
+ * mentions it. This file is imported ahead of the theme CSS in
+ * astryx-themes.ts so Tailwind's preflight (base) can never outrank
+ * Astryx component/theme styles (astryx-base, astryx-theme) just
+ * because the theme chunk happens to load first.
+ * Order per Astryx Tailwind docs: reset lowest, preflight above it,
+ * component/theme styles in the middle, utilities last.
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;

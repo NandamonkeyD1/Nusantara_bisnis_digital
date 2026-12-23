@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "recipe": "astryx-oklch-v1",
+  "generatorVersion": "palette-generator-v1",
+  "candidateFormatVersion": "palette-typescript-v1",
+  "candidateSha256": "0f3ade13322d9c7ae6a49f0f430cfa066538054e80aeaab78fa4cd349f06679b",
+  "preview": {
+    "version": "palette-preview-v1",
+    "sha256": "a0d8cd1ea8d90bd48f6854897528e41d68f7d93149191d7dbe660bd3744d4829"
+  },
+  "request": {
+    "recipe": "astryx-oklch-v1",
+    "vibrancy": 50,
+    "neutralProfile": "neutral-v1",
+    "modeStrategy": "light-and-dark",
+    "stops": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "families": [
+      {
+        "id": "blue",
+        "name": "blue",
+        "seed": "#1877f2",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "sky",
+        "name": "sky",
+        "seed": "#0082fb",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "slate",
+        "name": "slate",
+        "seed": "#65676b",
+        "kind": "chromatic",
+        "anchors": []
+      }
+    ]
+  },
+  "diagnostics": {
+    "families": {
+      "blue": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.247576722893236,
+          "maximumAdjacentDeltaE": 19.702170479336672,
+          "maximumHueDrift": 4.241080376374157,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            65,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.210032229499145,
+          "maximumAdjacentDeltaE": 19.506257294849444,
+          "maximumHueDrift": 3.5250114989498798,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [
+            10,
+            15,
+            20,
+            25,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "anchors": []
+        }
+      },
+      "sky": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.331713583813793,
+          "maximumAdjacentDeltaE": 19.354634049078946,
+          "maximumHueDrift": 4.127607333026617,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45,
+            65,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.116079261906626,
+          "maximumAdjacentDeltaE": 19.354634049078946,
+          "maximumHueDrift": 4.102517548945343,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "anchors": []
+        }
+      },
+      "slate": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.176533531223849,
+          "maximumAdjacentDeltaE": 18.59637997396959,
+          "maximumHueDrift": 0.4882273677955027,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.1595959659382595,
+          "maximumAdjacentDeltaE": 18.34591157108627,
+          "maximumHueDrift": 0.7991146936193445,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [
+            85,
+            90,
+            95,
+            100
+          ],
+          "anchors": []
+        }
+      }
+    },
+    "coordination": [
+      {
+        "mode": "light",
+        "stop": 50,
+        "closestFamilies": [
+          "blue",
+          "sky"
+        ],
+        "minimumFamilyDeltaE": 0.89096989056833,
+        "strongestFamily": "blue",
+        "weakestFamily": "slate",
+        "chromaRatio": 1.578715545971923
+      },
+      {
+        "mode": "dark",
+        "stop": 50,
+        "closestFamilies": [
+          "blue",
+          "sky"
+        ],
+        "minimumFamilyDeltaE": 0.7472230050355391,
+        "strongestFamily": "sky",
+        "weakestFamily": "slate",
+        "chromaRatio": 1.57246443189701
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+pub mod addons;
+pub mod dashboard;
+pub mod invoices;
+pub mod menus;
+pub mod notifications;
+pub mod packages;
+pub mod reports;
+pub mod services;
+pub mod settings;
+pub mod templates;
+pub mod tenants;
+pub mod users;

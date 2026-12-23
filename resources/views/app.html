@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+
+        <link rel="icon" href="/favicon.ico" sizes="48x48">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+        <!-- Empat bobot di atas lipatan di-preload (400 lead, 500/600
+             chip/tombol, 700 judul; total ~97 KB woff2). Klaim lama
+             bahwa 500/600 "aman bertukar (CLS 0)" terbukti salah:
+             diagnosis perf 15 Des 2026 mengukur CLS login 0,0313
+             (3/15 run) — chip "Tanpa coding"/"Tombol WhatsApp"
+             membungkus ulang 50-320 ms setelah Inter 500/600 yang
+             baru terdiscover ~1,9 dtk bertukar masuk. Preload membuat
+             500/600 tiba dalam periode blok font-display:optional di
+             bawah, jadi teks chip langsung Inter tanpa pertukaran
+             terlambat; bila jaringan lambat, cadangan metrik per
+             bobot yang dipakai permanen untuk muatan itu (tanpa
+             geser), kunjungan berikutnya Inter dari cache. -->
+        <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <style>
+            /* Inter di-host sendiri (OFL) agar cat pertama tidak menunggu origin pihak ketiga. */
+            @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+            @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: optional; src: url('/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+            @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: optional; src: url('/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+            @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-latin-700-normal.woff2') format('woff2'); }
+            @font-face { font-family: 'Inter'; font-style: normal; font-weight: 800; font-display: swap; src: url('/fonts/inter-latin-800-normal.woff2') format('woff2'); }
+            /* Cadangan teradjustasi-metrik per keluarga lokal/per bobot,
+               nilai terukur yang sama dengan tenant (renderer.rs
+               inter_font_faces): satu size-adjust gabungan 103,33%
+               tidak setia lebar untuk teks chip 500/600 (advance
+               Arial/Roboto/Noto berbeda sampai 10% dan bergeser
+               berlawanan arah per bobot) — sumber CLS login 0,0313.
+               Tumpukan keluarga di tema (novadexTheme.ts) membuat
+               browser memilih yang benar-benar terpasang. */
+            @font-face { font-family: 'Inter FB Arial'; font-style: normal; font-weight: 400; src: local('Arial'); size-adjust: 105.36%; ascent-override: 91.95%; descent-override: 22.89%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Arial'; font-style: normal; font-weight: 500; src: local('Arial'); size-adjust: 106.75%; ascent-override: 90.75%; descent-override: 22.59%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Arial'; font-style: normal; font-weight: 600; src: local('Arial Bold'); size-adjust: 101.09%; ascent-override: 95.84%; descent-override: 23.86%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Arial'; font-style: normal; font-weight: 700; src: local('Arial Bold'); size-adjust: 102.42%; ascent-override: 94.59%; descent-override: 23.55%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Arial'; font-style: normal; font-weight: 800; src: local('Arial Bold'); size-adjust: 103.76%; ascent-override: 93.37%; descent-override: 23.25%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Roboto'; font-style: normal; font-weight: 400; src: local('Roboto'); size-adjust: 106.31%; ascent-override: 91.13%; descent-override: 22.69%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Roboto'; font-style: normal; font-weight: 500; src: local('Roboto Medium'); size-adjust: 106.89%; ascent-override: 90.64%; descent-override: 22.57%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Roboto'; font-style: normal; font-weight: 600; src: local('Roboto Bold'); size-adjust: 106.94%; ascent-override: 90.59%; descent-override: 22.55%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Roboto'; font-style: normal; font-weight: 700; src: local('Roboto Bold'); size-adjust: 108.34%; ascent-override: 89.42%; descent-override: 22.26%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Roboto'; font-style: normal; font-weight: 800; src: local('Roboto Bold'); size-adjust: 109.76%; ascent-override: 88.27%; descent-override: 21.98%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Liberation'; font-style: normal; font-weight: 400; src: local('Liberation Sans'); size-adjust: 105.36%; ascent-override: 91.95%; descent-override: 22.89%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Liberation'; font-style: normal; font-weight: 500; src: local('Liberation Sans'); size-adjust: 106.75%; ascent-override: 90.75%; descent-override: 22.59%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Liberation'; font-style: normal; font-weight: 600; src: local('Liberation Sans Bold'); size-adjust: 101.09%; ascent-override: 95.84%; descent-override: 23.86%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Liberation'; font-style: normal; font-weight: 700; src: local('Liberation Sans Bold'); size-adjust: 102.42%; ascent-override: 94.59%; descent-override: 23.55%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Liberation'; font-style: normal; font-weight: 800; src: local('Liberation Sans Bold'); size-adjust: 103.76%; ascent-override: 93.37%; descent-override: 23.25%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Noto'; font-style: normal; font-weight: 400; src: local('Noto Sans'); size-adjust: 100.76%; ascent-override: 96.15%; descent-override: 23.94%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Noto'; font-style: normal; font-weight: 500; src: local('Noto Sans'); size-adjust: 102.09%; ascent-override: 94.90%; descent-override: 23.63%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Noto'; font-style: normal; font-weight: 600; src: local('Noto Sans Bold'); size-adjust: 96.51%; ascent-override: 100.38%; descent-override: 24.99%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Noto'; font-style: normal; font-weight: 700; src: local('Noto Sans Bold'); size-adjust: 97.78%; ascent-override: 99.08%; descent-override: 24.67%; line-gap-override: 0%; }
+            @font-face { font-family: 'Inter FB Noto'; font-style: normal; font-weight: 800; src: local('Noto Sans Bold'); size-adjust: 99.06%; ascent-override: 97.80%; descent-override: 24.35%; line-gap-override: 0%; }
+        </style>
+
+        <script>
+            // Terapkan mode tampilan tersimpan sebelum cat pertama agar
+            // tidak ada kedipan terang saat mode gelap aktif.
+            (function () {
+                var pref = 'system';
+                try {
+                    pref = localStorage.getItem('bnd.theme') || 'system';
+                } catch (e) {}
+                var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            })();
+        </script>
+
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+    </head>
+    <body class="antialiased">
+        {{ inertia }}
+    </body>
+</html>

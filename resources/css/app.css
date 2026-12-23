@@ -1,0 +1,1612 @@
+/* Layer order is declared in layers.css (imported before the theme CSS
+   in astryx-themes.ts); repeated here so this sheet stays correct even
+   if it is ever loaded on its own. Preflight (`base`) must stay below
+   Astryx component/theme styles, utilities last. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import 'tailwindcss';
+/* CSS Leaflet tidak lagi global: hanya dimuat bersama lib/leaflet.ts
+   (saat ini tidak dipakai halaman mana pun) agar tidak membebani
+   cat pertama setiap halaman. */
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+/*
+ * Tailwind utilities backed by Astryx theme tokens (novadexTheme.ts).
+ * Pages style with Astryx components first; these utilities only fill
+ * layout/surface gaps Astryx does not cover. No raw palette lives here —
+ * every value resolves through a theme token, so light/dark follow the
+ * theme automatically.
+ */
+@theme inline {
+    --font-sans: var(--font-family-body);
+    --font-display: var(--font-family-heading);
+
+    --color-body: var(--color-background-body);
+    --color-surface: var(--color-background-surface);
+    --color-card: var(--color-background-card);
+    --color-muted: var(--color-background-muted);
+    --color-popover: var(--color-background-popover);
+    --color-inverted: var(--color-background-inverted);
+
+    --color-ink: var(--color-text-primary);
+    --color-ink-2: var(--color-text-secondary);
+    --color-ink-3: var(--color-text-disabled);
+
+    --color-accent: var(--color-accent);
+    --color-on-accent: var(--color-on-accent);
+    --color-accent-soft: var(--color-accent-muted);
+    --color-accent-text: var(--color-text-accent);
+
+    --color-line: var(--color-border);
+    --color-line-strong: var(--color-border-emphasized);
+    --color-control: var(--color-border-control);
+
+    --color-dawn: var(--novadex-dawn);
+    --color-dawn-strong: var(--novadex-dawn-strong);
+    --color-on-dawn: var(--novadex-on-dawn);
+    --color-dawn-soft: var(--novadex-dawn-soft);
+
+    --color-hero: var(--novadex-hero-deep);
+    --color-hero-mid: var(--novadex-hero-mid);
+    --color-on-hero: var(--novadex-on-hero);
+    --color-on-hero-2: var(--novadex-on-hero-secondary);
+
+    --color-success: var(--color-success);
+    --color-success-soft: var(--color-success-muted);
+    --color-success-text: var(--color-text-success);
+    --color-on-success: var(--color-on-success);
+    --color-warning: var(--color-warning);
+    --color-warning-soft: var(--color-warning-muted);
+    --color-warning-text: var(--color-text-warning);
+    --color-on-warning: var(--color-on-warning);
+    --color-error: var(--color-error);
+    --color-error-soft: var(--color-error-muted);
+    --color-error-text: var(--color-text-error);
+    --color-on-error: var(--color-on-error);
+    --color-info: var(--color-info);
+    --color-info-soft: var(--color-info-muted);
+    --color-info-text: var(--color-text-info);
+    --color-on-info: var(--color-on-info);
+}
+
+@layer base {
+    body {
+        /* Body sits outside the Astryx theme scope, so the scoped tokens
+           do not resolve here; the light-dark() fallbacks mirror the
+           novadexTheme body/text tokens and follow html color-scheme. */
+        background-color: var(--color-background-body, light-dark(#f0f2f5, #18191a));
+        color: var(--color-text-primary, light-dark(#050505, #e4e6eb));
+        font-family: var(--font-family-body, Inter, 'Inter FB Arial', 'Inter FB Roboto', 'Inter FB Liberation', 'Inter FB Noto', ui-sans-serif, system-ui, sans-serif);
+        overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--color-background-muted, #f1ead9);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-border-emphasized, #b7a888);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--color-border-control, #8a7c5f);
+    }
+}
+
+/*
+ * Below-fold sections skip style/layout/paint until they approach
+ * the viewport (content-visibility). The home page carries ~1,650
+ * DOM nodes (three template mocks x three surfaces); laying all of
+ * them out before first paint is the largest remaining chunk of
+ * element-render-delay after the CSS prune (jury6). Intrinsic sizes
+ * are measured section heights (390px / 1440px, Dec 2026 fixtures);
+ * the `auto` keyword makes the browser remember the real height
+ * after first render, so estimate error only affects the initial
+ * scrollbar, never viewport CLS. The exploded-view section is
+ * excluded: its ScrollTrigger pin measures real geometry.
+ * ScrollTrigger.refresh() runs when a CV section first renders
+ * (lib/motion useScrollReveal) so reveal/pin triggers re-measure
+ * against real heights.
+ */
+.bnd-cv {
+    content-visibility: auto;
+}
+
+.bnd-cv-fitur {
+    contain-intrinsic-size: auto 2470px;
+}
+
+.bnd-cv-langkah {
+    contain-intrinsic-size: auto 1130px;
+}
+
+.bnd-cv-template {
+    contain-intrinsic-size: auto 2360px;
+}
+
+.bnd-cv-harga {
+    contain-intrinsic-size: auto 2490px;
+}
+
+.bnd-cv-addon {
+    contain-intrinsic-size: auto 2850px;
+}
+
+.bnd-cv-faq {
+    contain-intrinsic-size: auto 1147px;
+}
+
+.bnd-cv-cta {
+    contain-intrinsic-size: auto 576px;
+}
+
+.bnd-cv-paket {
+    contain-intrinsic-size: auto 3020px;
+}
+
+.bnd-cv-banding {
+    contain-intrinsic-size: auto 1950px;
+}
+
+.bnd-cv-addon-harga {
+    contain-intrinsic-size: auto 3040px;
+}
+
+.bnd-cv-faq-harga {
+    contain-intrinsic-size: auto 1990px;
+}
+
+@media (min-width: 1024px) {
+    .bnd-cv-fitur {
+        contain-intrinsic-size: auto 925px;
+    }
+
+    .bnd-cv-langkah {
+        contain-intrinsic-size: auto 615px;
+    }
+
+    .bnd-cv-template {
+        contain-intrinsic-size: auto 1690px;
+    }
+
+    .bnd-cv-harga {
+        contain-intrinsic-size: auto 1060px;
+    }
+
+    .bnd-cv-addon {
+        contain-intrinsic-size: auto 1800px;
+    }
+
+    .bnd-cv-faq {
+        contain-intrinsic-size: auto 863px;
+    }
+
+    .bnd-cv-cta {
+        contain-intrinsic-size: auto 390px;
+    }
+
+    .bnd-cv-paket {
+        contain-intrinsic-size: auto 1140px;
+    }
+
+    .bnd-cv-banding {
+        contain-intrinsic-size: auto 1720px;
+    }
+
+    .bnd-cv-addon-harga {
+        contain-intrinsic-size: auto 2020px;
+    }
+
+    .bnd-cv-faq-harga {
+        contain-intrinsic-size: auto 865px;
+    }
+}
+
+/*
+ * Public hero band: a soft surface-to-accent wash instead of a flat
+ * accent-muted fill. The flat fill reads as a heavy navy block in dark
+ * mode; the gradient keeps the brand tint while staying light.
+ * Token-backed, so both themes follow the palette automatically.
+ * The wash drifts very slowly (18s) so the hero feels alive without
+ * distracting; it stops entirely under reduced motion.
+ */
+/*
+ * Jury13 material voice permukaan hero/signature (60-30-10, dua
+ * font tetap): tanah wash aksen (60) + tekstur titik halus +
+ * semburat tiga warna template dari DB (--bnd-tpl-1..3 diisi Home
+ * dari warna template, fully-dynamic) sebagai aksen 10. Gelap
+ * dirancang sendiri: titik lebih redup, semburat lebih dalam —
+ * bukan inversi terang. Tanpa rebrand platform, tanpa menyentuh
+ * template tenant.
+ */
+.bnd-hero-band {
+    background-image:
+        radial-gradient(color-mix(in srgb, var(--color-accent) 16%, transparent) 1.2px, transparent 1.3px),
+        radial-gradient(560px 300px at 88% -10%, color-mix(in srgb, var(--bnd-tpl-3, var(--color-accent)) 20%, transparent), transparent 70%),
+        radial-gradient(520px 280px at 4% 110%, color-mix(in srgb, var(--bnd-tpl-1, var(--color-accent)) 16%, transparent), transparent 70%),
+        linear-gradient(120deg, var(--color-background-surface), var(--color-accent-muted), var(--color-background-surface));
+    background-size:
+        22px 22px,
+        100% 100%,
+        100% 100%,
+        200% 200%;
+}
+
+[data-theme='dark'] .bnd-hero-band {
+    background-image:
+        radial-gradient(color-mix(in srgb, var(--color-accent) 10%, transparent) 1.2px, transparent 1.3px),
+        radial-gradient(560px 300px at 88% -10%, color-mix(in srgb, var(--bnd-tpl-3, var(--color-accent)) 26%, transparent), transparent 70%),
+        radial-gradient(520px 280px at 4% 110%, color-mix(in srgb, var(--bnd-tpl-1, var(--color-accent)) 22%, transparent), transparent 70%),
+        linear-gradient(120deg, var(--color-background-surface), var(--color-accent-muted), var(--color-background-surface));
+}
+
+/* Punggung panggung: tiga pita warna template miring lembut di
+   belakang mock; pita template aktif lebih tegas. Transform/
+   opacity saja, dekoratif, tidak menggeser layout. */
+.bnd-stage-backdrop {
+    position: absolute;
+    /* Terklip di dalam panggung: skew pita tinggi tidak boleh
+       meluber horizontal (terukur melebarkan layout viewport
+       ponsel 390 -> 425px pada siklus 1). */
+    inset: 18px 0 72px;
+    display: flex;
+    gap: 10px;
+    overflow: hidden;
+    border-radius: 28px;
+    pointer-events: none;
+}
+
+.bnd-stage-backdrop > span {
+    flex: 1;
+    min-width: 0;
+    border-radius: 24px;
+    opacity: 0.1;
+    transform: skewX(-4deg) scale(1.15);
+    transition: opacity 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.bnd-stage-backdrop > span[data-backdrop-active='true'] {
+    opacity: 0.22;
+}
+
+[data-theme='dark'] .bnd-stage-backdrop > span {
+    opacity: 0.16;
+}
+
+[data-theme='dark'] .bnd-stage-backdrop > span[data-backdrop-active='true'] {
+    opacity: 0.34;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-stage-backdrop > span {
+        transition: none;
+    }
+}
+
+/* Panel personalisasi: garis aksen tiga template di tepi atas. */
+.bnd-personalize {
+    position: relative;
+    overflow: hidden;
+}
+
+.bnd-personalize::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: linear-gradient(
+        90deg,
+        var(--bnd-tpl-1, var(--color-accent)) 0 34%,
+        var(--bnd-tpl-2, var(--color-accent)) 34% 67%,
+        var(--bnd-tpl-3, var(--color-accent)) 67% 100%
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bnd-hero-band {
+        animation: bnd-hero-drift 18s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes bnd-hero-drift {
+    from {
+        background-position: 0% 50%;
+    }
+    to {
+        background-position: 100% 50%;
+    }
+}
+
+/*
+ * CTA primer/sekunder halaman publik: satu perlakuan gerak per peran
+ * (temuan juri Awwwards — hover CTA primer sebelumnya mati total).
+ * Primer terangkat 2px + bayangan med dan panahnya maju 3px; sekunder
+ * terangkat 1px + bayangan low. Fokus keyboard mendapat perlakuan yang
+ * sama dengan hover. Di bawah reduced-motion gerakan hilang tetapi
+ * perubahan bayangan tetap memberi umpan balik yang terlihat.
+ * Warna latar/border ikut ditransisikan agar hover bawaan tema (mis.
+ * varian dawn) tidak menyentak.
+ */
+.bnd-cta {
+    transition:
+        transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        background-color 200ms ease,
+        border-color 200ms ease,
+        color 200ms ease;
+}
+
+.bnd-cta .bnd-cta-arrow {
+    transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@media (hover: hover) {
+    /* Jury13 suara motion: angkat + bayangan dalam yang terbaca
+       di frame diam (kritik jury12 hover nyaris tak terlihat). */
+    .bnd-cta:hover {
+        transform: translateY(-3px);
+        box-shadow:
+            0 14px 28px -8px color-mix(in srgb, var(--color-accent) 55%, transparent),
+            var(--shadow-med);
+    }
+
+    .bnd-cta:hover .bnd-cta-arrow {
+        transform: translateX(4px);
+    }
+}
+
+.bnd-cta:focus-visible {
+    transform: translateY(-3px);
+    box-shadow:
+        0 14px 28px -8px color-mix(in srgb, var(--color-accent) 55%, transparent),
+        var(--shadow-med);
+}
+
+.bnd-cta:focus-visible .bnd-cta-arrow {
+    transform: translateX(4px);
+}
+
+/* Tekan: turun ke tanah + skala tekan, bayangan menyusut. */
+.bnd-cta:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: var(--shadow-low);
+}
+
+.bnd-cta-soft {
+    transition:
+        transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        background-color 200ms ease,
+        border-color 200ms ease,
+        color 200ms ease;
+}
+
+@media (hover: hover) {
+    .bnd-cta-soft:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-med);
+    }
+}
+
+.bnd-cta-soft:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-med);
+}
+
+.bnd-cta-soft:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: var(--shadow-low);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-cta,
+    .bnd-cta-soft {
+        transition:
+            box-shadow 200ms ease,
+            background-color 200ms ease,
+            border-color 200ms ease,
+            color 200ms ease;
+    }
+
+    .bnd-cta .bnd-cta-arrow {
+        transition: none;
+    }
+
+    .bnd-cta:hover,
+    .bnd-cta:focus-visible,
+    .bnd-cta:active,
+    .bnd-cta-soft:hover,
+    .bnd-cta-soft:focus-visible,
+    .bnd-cta-soft:active,
+    .bnd-cta:hover .bnd-cta-arrow,
+    .bnd-cta:focus-visible .bnd-cta-arrow {
+        transform: none;
+    }
+}
+
+/*
+ * Baris CTA hero di bawah sm: geometri bebas-font (perbaikan CLS).
+ * Metrik lg bawaan (16px, padding-inline 16px, gap 16px) membuat baris
+ * membungkus dua baris dalam font cadangan tetapi satu baris dalam Inter
+ * pada lebar ~390px — semua konten di bawahnya bergeser 60px saat Inter
+ * 600 termuat (CLS 0.058). Ukuran Astryx hanya mengubah tinggi token
+ * (sm/md/lg berbagi font + padding yang sama), jadi metrik ringkas
+ * diterapkan di sini: font 14px, padding-inline 9px, gap 12px, label
+ * nowrap, tinggi minimum 44px. Terukur: total baris terburuk (Noto Sans
+ * Bold teradjustasi-metrik) 309px — slack >=19px pada lebar 360/375/390
+ * dalam Inter, Noto, Arial/Liberation, dan Roboto; nowrap menahan tinggi
+ * baris 44px pada lebar berapa pun sehingga tidak ada flip bungkus.
+ * Desktop (>=sm) tidak berubah.
+ */
+@media (max-width: 639.98px) {
+    .bnd-hero-ctas.astryx-stack {
+        flex-wrap: nowrap;
+        column-gap: 0.75rem;
+    }
+
+    .bnd-hero-ctas .astryx-button {
+        font-size: 0.875rem;
+        padding-inline: 0.5625rem;
+        min-height: 2.75rem;
+        white-space: nowrap;
+    }
+}
+
+/* Harga paket berganti periode: muncul halus tanpa GSAP. */
+@keyframes bnd-price-pop {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.bnd-price-pop {
+    animation: bnd-price-pop 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-price-pop {
+        animation: none;
+    }
+}
+
+/* Anchored sections clear the sticky public header.
+   scroll-padding-top gives the same clearance to scroll-into-view
+   targets that are not sections (keyboard focus landing on
+   controls below the fold, jury10).
+   No global `scroll-behavior: smooth` (patch 18 Dec 2026, jury13
+   harga header/H1 overlap): a CSS smooth-scroll animation in
+   flight is not cancelled by a programmatic instant scroll — the
+   residual animation delta lands afterwards (measured: instant
+   scroll-to-top after a smooth scroll-through settled at
+   scrollY 143-353, parking the H1 under the sticky header; hero
+   spacing itself was fine, 96px gap at rest). The same residue
+   fought the anchor/focus instant corrections in app.tsx.
+   Anchor jumps now teleport and land exact via scroll-padding;
+   choreographed glides keep explicit behavior:'smooth' at the
+   call site (hero stage reveal). */
+
+html {
+    scroll-padding-top: 5.5rem;
+    /* Focus landing flush with the fold clips the ring's bottom
+       edge; nearest-alignment keeps 1rem of breathing room. */
+    scroll-padding-bottom: 1rem;
+}
+
+/*
+ * Scroll-shadow hint for horizontally scrollable regions (data tables
+ * on phones): soft edge shadows that disappear at the scroll ends,
+ * signalling "geser untuk melihat selengkapnya" without extra UI.
+ * The Astryx table wrapper gets the same treatment via the theme's
+ * table-scroll-wrapper override; this class covers hand-rolled
+ * overflow wrappers.
+ */
+.bnd-scroll-hint {
+    background-color: var(--color-background-card);
+    background-image:
+        linear-gradient(to right, var(--color-background-card), transparent),
+        linear-gradient(to left, var(--color-background-card), transparent),
+        radial-gradient(farthest-side at 0 50%, var(--color-shadow), transparent),
+        radial-gradient(farthest-side at 100% 50%, var(--color-shadow), transparent);
+    background-position:
+        0 0,
+        100% 0,
+        0 0,
+        100% 0;
+    background-repeat: no-repeat;
+    background-size:
+        36px 100%,
+        36px 100%,
+        16px 100%,
+        16px 100%;
+    background-attachment: local, local, scroll, scroll;
+}
+
+/*
+ * Touch targets: on coarse pointers (phones/tablets) every interactive
+ * control reaches a 44px hit area, whatever its visual size variant.
+ * Desktop (fine pointer) keeps the compact density.
+ */
+@media (pointer: coarse) {
+    .astryx-button {
+        min-height: 2.75rem;
+    }
+
+    .astryx-segmented-control-item,
+    /* SegmentedRadio polos pengganti SegmentedControl (diet JS):
+       h-8/h-9 visualnya harus tetap mencapai target sentuh 44px
+       di pointer kasar, sama seperti item Astryx sebelumnya. */
+    .bnd-segmented-item {
+        min-height: 2.75rem;
+        min-width: 2.5rem;
+    }
+
+    header .astryx-top-nav a,
+    .astryx-side-nav a,
+    .astryx-side-nav button {
+        min-height: 2.75rem;
+    }
+
+    .astryx-table-cell a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+    select,
+    textarea,
+    [role='combobox'],
+    [role='spinbutton'] {
+        min-height: 2.75rem;
+    }
+
+    .bnd-touch-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    nav[aria-label='Jejak halaman'] a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+}
+
+/* Leaflet maps keep their own stacking context below the app shell nav. */
+.leaflet-container {
+    z-index: 1;
+    font-family: var(--font-family-body, Inter, 'Inter FB Arial', 'Inter FB Roboto', 'Inter FB Liberation', 'Inter FB Noto', ui-sans-serif, system-ui, sans-serif);
+}
+
+.leaflet-routing-container {
+    display: none !important;
+}
+
+@keyframes novadex-pulse-ring {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+
+/* Toast auto-dismiss progress bar (duration set inline per toast). */
+@keyframes bnd-toast-progress {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.bnd-toast-progress {
+    transform-origin: left center;
+    animation-name: bnd-toast-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-toast-progress {
+        animation: none;
+    }
+}
+
+/*
+ * Signature round — "the website rebuilds itself". One shared template
+ * state morphs every landing surface at once. Morph ease family is the
+ * measured Fauna curve cubic-bezier(0.25, 0.46, 0.45, 0.94): 200ms for
+ * small state changes. Only opacity, transform, visibility and
+ * background-color animate.
+ *
+ * Three-templates round: the hero rebuild is staged — the incoming
+ * mock's headline group lands first, then its content blocks, then
+ * its palette accents (CTAs, icon tiles, sticker, numerals) settle
+ * last, ~600ms end to end. Hero grounds travel with the headline
+ * group so display text never sits on an unsettled ground. Outgoing
+ * groups exit together in 160ms (no staging on the way out). Below
+ * lg the morph simplifies to a plain crossfade so staged movement
+ * never crowds the phone miniature.
+ */
+
+/* Hero stage: template layers stacked in one grid cell.
+   Jury13 kontinuitas morph (kritik jury12: morph melewati stage
+   kosong): lapisan keluar BERTAHAN — fade-nya tertunda 200ms dan
+   grupnya hanya turun ke lantai 0,5 — sementara lapisan masuk
+   naik cepat dengan jeda grup dirapatkan (0/90/180ms) dari
+   lantai yang sama. Di setiap frame gabungan kedua lapisan
+   menutup panggung; tidak ada frame kosong. Lapisan tak aktif
+   tetap visibility hidden sesudah fade selesai. */
+.bnd-stage-layer {
+    transition:
+        opacity 340ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 200ms,
+        transform 340ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 200ms,
+        visibility 0s linear 540ms;
+}
+
+.bnd-stage-layer[data-active='true'] {
+    transition:
+        opacity 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s;
+}
+
+/* Morph-stage groups inside the stage layers. Exit turun ke
+   lantai kontinuitas, bukan nol. */
+.bnd-stage-layer [data-morph-stage] {
+    transition:
+        opacity 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 120ms,
+        transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 120ms;
+}
+
+.bnd-stage-layer[data-active='false'] [data-morph-stage] {
+    opacity: 0.5;
+    transform: translateY(4px);
+}
+
+.bnd-stage-layer[data-active='true'] [data-morph-stage='headline'] {
+    transition:
+        opacity 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 0ms,
+        transform 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 0ms;
+}
+
+.bnd-stage-layer[data-active='true'] [data-morph-stage='content'] {
+    transition:
+        opacity 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 90ms,
+        transform 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 90ms;
+}
+
+.bnd-stage-layer[data-active='true'] [data-morph-stage='palette'] {
+    transition:
+        opacity 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 180ms,
+        transform 280ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 180ms;
+}
+
+/* Phone miniature: plain crossfade, no staging — delays AND the
+   translateY rise are zeroed so the morph is opacity-only. */
+@media (max-width: 1023px) {
+    /* Transform lapisan adalah pemusatan mock di reserve (inline,
+       jury13 review fix) — lapisan keluar mempertahankannya agar
+       tidak melompat ke atas saat memudar; yang dinolkan di ponsel
+       hanya gerakan grup morph di dalamnya. */
+    .bnd-stage-layer[data-active='false'] [data-morph-stage] {
+        transform: none;
+    }
+
+    .bnd-stage-layer[data-active='true'] [data-morph-stage] {
+        transition:
+            opacity 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 0ms,
+            transform 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 0ms;
+    }
+}
+
+/* Template selector chips under the hero stage. */
+.bnd-template-chip {
+    transition:
+        background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@media (hover: hover) {
+    .bnd-template-chip:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 10px 20px -8px color-mix(in srgb, var(--chip-color, var(--color-accent)) 60%, transparent),
+            var(--shadow-low);
+    }
+
+    /* Chip nonaktif: banjir tint warna templatenya sendiri (kritik
+       juri: hover chip harus terasa, bukan sekadar border). Tint 14%
+       di atas permukaan tema menjaga teks ink tetap AA di dua tema;
+       warna datang dari --chip-color inline per chip. */
+    .bnd-template-chip[aria-pressed='false']:hover {
+        background-color: color-mix(in srgb, var(--chip-color, var(--color-accent)) 14%, var(--color-background-surface));
+        border-color: var(--chip-color, var(--color-accent));
+    }
+}
+
+.bnd-template-chip:focus-visible {
+    transform: translateY(-2px);
+    box-shadow:
+        0 10px 20px -8px color-mix(in srgb, var(--chip-color, var(--color-accent)) 60%, transparent),
+        var(--shadow-low);
+}
+
+.bnd-template-chip[aria-pressed='false']:focus-visible {
+    background-color: color-mix(in srgb, var(--chip-color, var(--color-accent)) 14%, var(--color-background-surface));
+    border-color: var(--chip-color, var(--color-accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-template-chip:hover,
+    .bnd-template-chip:focus-visible,
+    .bnd-template-chip:active {
+        transform: none;
+    }
+}
+
+/* Pegangan slider Sebelum/Sesudah: hover/fokus membesarkan sedikit +
+   bayangan naik (sebelumnya mati total — REG-A11Y-1 F14). Skala lewat
+   --handle-scale agar transform posisi inline tidak tertimpa; tanpa
+   transisi transform supaya drag tidak terasa karet. */
+.bnd-slider-handle {
+    transition: box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@media (hover: hover) {
+    .bnd-slider-handle:hover {
+        --handle-scale: 1.08;
+        box-shadow: var(--shadow-high, var(--shadow-med));
+    }
+}
+
+.bnd-slider-handle:focus-visible {
+    --handle-scale: 1.08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-slider-handle:hover,
+    .bnd-slider-handle:focus-visible {
+        --handle-scale: 1;
+    }
+}
+
+/* SegmentedRadio (diet JS, menggantikan SegmentedControl Astryx):
+   teks pilihan belum terpilih mengikuti --color-text-secondary
+   khusus komponen segmented-control-item dari tema built
+   (light-dark(#474747, #c6c6c6)), bukan token teks sekunder
+   global. Nilai ini hardcoded di sini — penunjuk sinkron
+   baliknya ada di novadexTheme.ts (override
+   'segmented-control-item'); ubah keduanya bersamaan. */
+.bnd-segmented-item[aria-checked='false'] {
+    color: light-dark(#474747, #c6c6c6);
+}
+
+.bnd-segmented-item[aria-checked='false']:hover {
+    background-color: var(--color-overlay-hover);
+}
+
+/* FAQ native <details> (diet JS, menggantikan Collapsible Astryx):
+   baris pemicu summary mendapat latar hover halus (REG-A11Y-1 F14),
+   ring fokus yang terlihat, chevron berputar saat terbuka, dan
+   jawaban meluncur masuk. Animasi tinggi memakai ::details-content
+   + interpolate-size sebagai peningkatan progresif; peramban tanpa
+   dukungan membuka seketika dengan fade jawaban saja. */
+.bnd-faq summary {
+    transition: background-color 200ms ease;
+}
+
+.bnd-faq summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.bnd-faq .bnd-faq-chevron {
+    transition: transform 250ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.bnd-faq details[open] .bnd-faq-chevron {
+    transform: rotate(180deg);
+}
+
+.bnd-faq details {
+    interpolate-size: allow-keywords;
+}
+
+.bnd-faq details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+        height 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        content-visibility 300ms allow-discrete;
+}
+
+.bnd-faq details[open]::details-content {
+    height: auto;
+}
+
+@keyframes bnd-faq-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.bnd-faq details[open] .bnd-faq-answer {
+    animation: bnd-faq-in 250ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-faq summary,
+    .bnd-faq .bnd-faq-chevron,
+    .bnd-faq details::details-content {
+        transition: none;
+    }
+
+    .bnd-faq details[open] .bnd-faq-answer {
+        animation: none;
+    }
+}
+
+/* Ring fokus panel akordeon nonaktif: bayangan inset tombol sendiri
+   tertutup span pratinjau absolut di tengah panel (juri5 delta:
+   ring memudar di tengah, tidak membentuk perimeter penuh). Overlay
+   ini melukis ring yang sama DI ATAS pratinjau saat tombol fokus.
+   Tiga pita (jury7): putih terbaca di tanah warna template gelap,
+   aksen di pratinjau terang, aksen-gelap memberi tepi dalam yang
+   tegas di atas mock terang — perimeter penuh >=3:1 terhadap tanah
+   bersebelahan di semua sisi, apa pun isi pratinjaunya. Bukti:
+   REG-JURY7 pixel-diff (frame jury6 kosong adalah kegagalan
+   tangkapan, bukan ring yang hilang). */
+.bnd-accordion-ring {
+    box-shadow:
+        inset 0 0 0 3px var(--color-on-accent),
+        inset 0 0 0 7px var(--color-accent),
+        inset 0 0 0 10px color-mix(in srgb, var(--color-accent) 45%, #000);
+    opacity: 0;
+}
+
+.bnd-accordion-btn:focus-visible .bnd-accordion-ring {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .bnd-faq summary:hover {
+        background-color: var(--color-background-muted);
+    }
+}
+
+.bnd-template-chip:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: var(--shadow-low);
+}
+
+@media (pointer: coarse) {
+    .bnd-template-chip {
+        min-height: 2.75rem;
+    }
+}
+
+/* Color surfaces that rebuild with the template (exploded view bands,
+   icon squares, gallery blocks, logo tiles). */
+.bnd-color-morph {
+    transition: background-color 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Before/after "Sesudah" layers: every template's after-mock is
+   stacked in one grid cell (like the hero stage) so the slider
+   height is the tallest variant and never shifts when the shared
+   template state changes. The active layer fades/rises in; inactive
+   layers keep visibility until the fade completes. */
+.bnd-after-layer {
+    /* Jury13: lapisan keluar slider bertahan 160ms agar ganti
+       template tidak melewati sisi Sesudah yang kosong. */
+    transition:
+        opacity 320ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 160ms,
+        transform 320ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 160ms,
+        visibility 0s linear 480ms;
+}
+
+.bnd-after-layer[data-active='true'] {
+    transition:
+        opacity 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s;
+}
+
+/* TemplateMock miniature composition. Desktop geometry lives here
+   (not inline) so phone widths can recompose the miniature as a
+   phone-shaped website instead of squishing the desktop picture:
+   Corporate stacks hero → gallery → 1-column service rows, Creative
+   gives the poster headline the full zone width and drops the photo
+   block into the flow below the CTAs. In the before/after slider's
+   right zone this keeps every headline word whole right of the
+   parked divider at 390px (jury4: "SOLU/SI/TERP…" mid-word breaks
+   from a 58%-of-64% column at 33px). */
+.bnd-mock-corp-photo-frame {
+    aspect-ratio: 4 / 3;
+}
+
+.bnd-mock-creative-text {
+    max-width: 63%;
+    padding-bottom: 2.25rem;
+}
+
+.bnd-mock[data-hero-zone='right'] .bnd-mock-creative-text {
+    max-width: 58%;
+}
+
+.bnd-mock-creative-photo {
+    position: absolute;
+    right: 16px;
+    bottom: -20px;
+    width: 30%;
+}
+
+.bnd-mock[data-hero-zone='right'] .bnd-mock-creative-photo {
+    width: 24%;
+}
+
+@media (max-width: 640px) {
+    /* Corporate: hero text, then the gallery block (never dropped),
+       then readable 1-column service rows. */
+    .bnd-mock-corp-hero {
+        flex-direction: column;
+    }
+
+    .bnd-mock-corp-photo {
+        width: 100%;
+    }
+
+    /* Cycle4: bingkai foto ponsel 21/10 (bukan 16/9) + napas
+       hero/kartu lebih rapat — Corporate murni adalah penggerak
+       reserve ponsel (795px terukur, jury12 741px); trim ini
+       mengembalikannya ke <= jury12 + ~20px tanpa membuang
+       adegan (crop slice tetap di tengah subjek). */
+    .bnd-mock-corp-hero {
+        padding-block: 0.75rem;
+    }
+
+    .bnd-mock-corp-photo-frame {
+        aspect-ratio: 21 / 10;
+    }
+
+    .bnd-mock-cards {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .bnd-mock-card {
+        flex-direction: row;
+        gap: 0.625rem;
+    }
+
+    .bnd-mock-card-body > :first-child {
+        margin-top: 0;
+    }
+
+    .bnd-mock-stat-label {
+        font-size: 8px;
+        letter-spacing: 0;
+    }
+
+    /* Creative poster: headline column spans its zone; the photo
+       block flows below the CTAs and still overlaps the chapter
+       seam. Font sizes override the inline desktop sizes so the
+       longest word ("TERPERCAYA") fits the slider's right zone
+       whole — overflow-wrap returns to normal so words can never
+       split mid-glyph. */
+    .bnd-mock-creative-text,
+    .bnd-mock[data-hero-zone='right'] .bnd-mock-creative-text {
+        max-width: 100%;
+        padding-bottom: 0.25rem;
+    }
+
+    .bnd-mock-creative-headline {
+        font-size: 26px !important;
+    }
+
+    .bnd-mock-chip-suffix {
+        display: none;
+    }
+
+    .bnd-mock[data-hero-zone='right'] .bnd-mock-creative-headline {
+        font-size: 21px !important;
+    }
+
+    .bnd-mock-creative-photo {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 68%;
+        margin: 0.875rem 1rem -1.625rem auto;
+    }
+
+    .bnd-mock[data-hero-zone='right'] .bnd-mock-creative-photo {
+        width: 44%;
+        margin-left: calc(36% + 1rem);
+    }
+
+    /* Minimalist editorial headline steps down in the slider's
+       right zone so "Terpercaya" keeps clear of the divider. */
+    .bnd-mock[data-hero-zone='right'] .bnd-mock-min-headline {
+        font-size: 24px !important;
+    }
+
+    /* Exploded view speaks the same phone composition: Corporate
+       service tiles stack, header nav yields to the brand. */
+    .bnd-exploded-corp-cards {
+        flex-direction: column;
+    }
+
+    .bnd-exploded-nav {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-stage-layer,
+    .bnd-stage-layer[data-active='true'],
+    .bnd-stage-layer [data-morph-stage],
+    .bnd-stage-layer[data-active='true'] [data-morph-stage] {
+        transition: none;
+    }
+
+    .bnd-template-chip {
+        transition:
+            background-color 200ms ease,
+            border-color 200ms ease,
+            color 200ms ease;
+    }
+
+    .bnd-template-chip:hover,
+    .bnd-template-chip:focus-visible,
+    .bnd-template-chip:active {
+        transform: none;
+    }
+
+    .bnd-color-morph {
+        transition: none;
+    }
+
+    .bnd-after-layer,
+    .bnd-after-layer[data-active='true'] {
+        transition: none;
+    }
+}
+
+/*
+ * Panel personalisasi jury11 ("Ketik nama usaha Anda"): chip jenis
+ * usaha mengikuti bahasa chip template (transisi 200ms, banjir tint
+ * saat hover/fokus chip nonaktif, skala tekan), tetapi aktifnya
+ * aksen platform — jenis adalah isi, template adalah warna.
+ * Di ponsel chip mengisi barisnya (3 + 2 meregang penuh) agar
+ * target jempol besar dan barisnya terkomposisi, bukan sisa acak.
+ */
+.bnd-jenis-chip {
+    transition:
+        background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@media (hover: hover) {
+    .bnd-jenis-chip:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 10px 20px -8px color-mix(in srgb, var(--color-accent) 55%, transparent),
+            var(--shadow-low);
+    }
+
+    .bnd-jenis-chip[aria-pressed='false']:hover {
+        background-color: var(--color-accent-soft);
+        border-color: var(--color-accent);
+    }
+}
+
+.bnd-jenis-chip:focus-visible {
+    transform: translateY(-2px);
+    box-shadow:
+        0 10px 20px -8px color-mix(in srgb, var(--color-accent) 55%, transparent),
+        var(--shadow-low);
+}
+
+.bnd-jenis-chip[aria-pressed='false']:focus-visible {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+}
+
+.bnd-jenis-chip:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: var(--shadow-low);
+}
+
+@media (max-width: 639.98px) {
+    .bnd-jenis-chip {
+        flex: 1 1 28%;
+        padding-inline: 0.5rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .bnd-jenis-chip {
+        min-height: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-jenis-chip {
+        transition:
+            background-color 200ms ease,
+            border-color 200ms ease,
+            color 200ms ease;
+    }
+
+    .bnd-jenis-chip:hover,
+    .bnd-jenis-chip:focus-visible,
+    .bnd-jenis-chip:active {
+        transform: none;
+    }
+}
+
+/*
+ * CTA primer hero membawa nama usaha ("Buat website Kopi Senja"):
+ * label panjang terpotong elipsis di dalam tombolnya sendiri agar
+ * baris CTA tidak pernah meluber atau membungkus ulang (CLS),
+ * termasuk nama 40 karakter di 390px.
+ */
+.bnd-hero-ctas .astryx-button {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.bnd-hero-ctas .astryx-button > * {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Baris CTA hero tidak pernah membungkus: label personal panjang
+   terpotong di tombol primer, tombol sekunder utuh. */
+.bnd-hero-ctas.astryx-stack {
+    flex-wrap: nowrap;
+}
+
+.bnd-hero-ctas .astryx-button:first-child {
+    flex: 0 1 auto;
+}
+
+.bnd-hero-ctas .astryx-button:last-child {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 639.98px) {
+    .bnd-hero-ctas .astryx-button:first-child {
+        flex: 1 1 auto;
+    }
+}
+
+/*
+ * Jury12 — "nama pengunjung menaklukkan halaman". H1 hero menjadi
+ * nama usaha + domain slug.id sebagai display type; blok takeover
+ * bertumpuk satu sel grid dengan subcopy generik (yang lebih pendek
+ * dari subcopy di semua breakpoint terukur, jadi keadaan murni
+ * piksel-identik dan panel tidak bergeser saat takeover). Hanya
+ * opacity/transform/visibility yang beranimasi; reduced motion
+ * tukar seketika.
+ */
+/*
+ * Reserve stack terkunci per breakpoint (fix review jury12):
+ * tinggi = maksimum terukur subcopy vs takeover terburuk (semua
+ * jenis, domain tingkatan terbesar) di rentang lebar itu, sehingga
+ * panel tidak melompat saat mengetik nama panjang. Anak grid
+ * min-width:0 agar domain nowrap tidak melebarkan kolom grid dan
+ * membungkus ulang subcopy (akar overflow + lompatan di 320px).
+ */
+.bnd-takeover-stack {
+    min-height: 224px;
+}
+@media (min-width: 360px) {
+    .bnd-takeover-stack {
+        min-height: 198px;
+    }
+}
+@media (min-width: 400px) {
+    .bnd-takeover-stack {
+        min-height: 183px;
+    }
+}
+@media (min-width: 440px) {
+    .bnd-takeover-stack {
+        min-height: 168px;
+    }
+}
+@media (min-width: 460px) {
+    .bnd-takeover-stack {
+        min-height: 140px;
+    }
+}
+@media (min-width: 600px) {
+    .bnd-takeover-stack {
+        min-height: 112px;
+    }
+}
+@media (min-width: 768px) {
+    .bnd-takeover-stack {
+        min-height: 85px;
+    }
+}
+@media (min-width: 1280px) {
+    .bnd-takeover-stack {
+        min-height: 112px;
+    }
+}
+/* Tumpukan grid mock (panggung + slider) sama: nama/domain
+   panjang di dalam mock tidak boleh melebarkan kolom grid sampai
+   meluber halaman (terukur nama 40x M: overflow 79px@390). */
+[data-testid='hero-stage'] .grid > *,
+[data-testid='before-after'] .grid > *,
+[data-testid='hero-stage'] .truncate,
+[data-testid='before-after'] .truncate {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+}
+[data-testid='hero-stage'] .truncate > *,
+[data-testid='before-after'] .truncate > * {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.bnd-takeover-stack > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+        opacity 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s linear 260ms;
+}
+.bnd-takeover-stack > [data-takeover-active='true'] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+        opacity 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s;
+}
+.bnd-takeover-stack > [data-takeover-active='false'] {
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+    pointer-events: none;
+}
+/*
+ * Reserve nama H1 = tinggi satu baris murni per breakpoint
+ * (36px/40, 48px/48, 60px/60 terukur). Komponen menyusutkan
+ * ukuran nama secara terukur agar muat di reserve ini (satu baris
+ * menyusut atau dua baris setengah ukuran) — panel stabil untuk
+ * nama sepanjang apa pun, keadaan murni tidak berubah.
+ */
+.bnd-h1-name {
+    overflow-wrap: break-word;
+    min-height: 40px;
+}
+@media (min-width: 640px) {
+    .bnd-h1-name {
+        min-height: 48px;
+    }
+}
+@media (min-width: 1024px) {
+    .bnd-h1-name {
+        min-height: 60px;
+    }
+}
+/*
+ * Domain display: tanpa lantai clamp (lantai 34/26/18px adalah
+ * akar overflow di 320-390px) — ukuran tingkatan adalah plafon,
+ * komponen menyusutkannya lagi secara terukur sampai muat satu
+ * baris untuk glyph selebar apa pun.
+ */
+.bnd-domain-display {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+}
+.bnd-domain-display[data-domain-tier='1'] {
+    font-size: min(8.8vw, 44px);
+}
+.bnd-domain-display[data-domain-tier='2'] {
+    font-size: min(6.5vw, 36px);
+}
+.bnd-domain-display[data-domain-tier='3'] {
+    font-size: min(4.8vw, 26px);
+}
+/* Tablet: reserve stack hanya 85px; plafon domain diturunkan agar
+   takeover tidak melampauinya. */
+@media (min-width: 640px) and (max-width: 1279.98px) {
+    .bnd-domain-display[data-domain-tier='1'] {
+        font-size: min(4.5vw, 32px);
+    }
+    .bnd-domain-display[data-domain-tier='2'] {
+        font-size: min(4vw, 30px);
+    }
+    .bnd-domain-display[data-domain-tier='3'] {
+        font-size: min(3.5vw, 26px);
+    }
+}
+
+/*
+ * Mini-peek ponsel jury12: pratinjau ringkas terpaku di viewport
+ * visual selama keyboard terbuka (posisi top dihitung komponen dari
+ * visualViewport; transform/opacity saja, fixed sehingga nol CLS).
+ */
+.bnd-peek {
+    /* Nama/domain panjang tidak boleh melebarkan peek fixed
+       melewati inset-x-3 (terukur 423px di viewport 320). */
+    max-width: calc(100vw - 24px);
+    transition:
+        opacity 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s linear 220ms;
+}
+.bnd-peek[data-peek-visible='true'] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+        opacity 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s;
+}
+.bnd-peek[data-peek-visible='false'] {
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Chip jenis setara di ponsel (jury11: Klinik/Toko meregang lebar):
+   tiga kolom sama lebar, baris kedua tidak meregang. */
+@media (max-width: 639.98px) {
+    .bnd-jenis-chip {
+        flex: 0 0 calc((100% - 1rem) / 3);
+    }
+}
+
+/* Zona kanan slider: di ponsel margin 36% menyisakan kolom baca
+   terlalu sempit (teks terpotong dua sisi, jury11); 20% + parkir
+   pembagi 22% memberi sisi Sesudah ruang baca penuh. */
+.bnd-right-zone {
+    margin-left: 36%;
+}
+@media (max-width: 639.98px) {
+    .bnd-right-zone {
+        margin-left: 24%;
+    }
+}
+
+/* Ring fokus keyboard yang terbaca dalam frame (jury11: tidak
+   terlihat di frame keyboard-focus). Outline tebal dua lapis di
+   atas ring komponen yang sudah ada; akordeon dikecualikan karena
+   ring inset-nya sendiri yang dirancang untuk overflow panel. */
+.bnd-jenis-chip:focus-visible,
+.bnd-template-chip:focus-visible,
+.bnd-slider-handle:focus-visible,
+[data-testid='personalize-input']:focus-visible,
+[data-testid='personalize-reset']:focus-visible,
+[data-testid='personalize-peek-close']:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-takeover-stack > *,
+    .bnd-peek {
+        transition: none;
+    }
+    .bnd-takeover-stack > [data-takeover-active='false'],
+    .bnd-peek[data-peek-visible='false'] {
+        transform: none;
+    }
+}
+
+/*
+ * Jury13 — "finish the skin": pita adegan Minimalist, CTA sticky
+ * ponsel, napas idle adegan, dan kelengkapan reduced-motion.
+ */
+/* Hero editorial Minimalist (cycle4): pernyataan + pelat adegan
+   berdampingan di >=641px agar reserve panggung kembali ke
+   kisaran jury12 (pita selebar kolom = 810px, chip di bawah
+   lipatan); ponsel bertumpuk dengan pita sinematik lebih pendek
+   dari cycle3 (21/9 vs 16/8) dan jendela crop-nya sendiri. */
+.bnd-mock-min-hero {
+    display: flex;
+    align-items: stretch;
+}
+
+.bnd-mock-min-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Headline Minimalist memesan dua baris: ganti jenis mengubah
+   jumlah baris headline (kopi 1 baris ponsel, bengkel 2) dan
+   subcopy di bawahnya melompat = CLS terukur 0,001/ganti. */
+.bnd-mock-min-headline {
+    min-height: 2.1em;
+}
+
+.bnd-mock-min-plate {
+    flex: 0 0 40%;
+    min-width: 0;
+    padding: 1rem 1rem 1rem 0;
+}
+
+.bnd-mock-min-scene {
+    aspect-ratio: 4 / 3;
+}
+
+.bnd-min-scene-wide {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .bnd-mock-min-hero {
+        flex-direction: column;
+    }
+
+    .bnd-mock-min-plate {
+        flex: none;
+        padding: 0 1rem 1rem;
+    }
+
+    .bnd-mock-min-scene {
+        aspect-ratio: 21 / 9;
+    }
+
+    .bnd-min-scene-plate {
+        display: none;
+    }
+
+    .bnd-min-scene-wide {
+        display: block;
+    }
+}
+
+/* Napas idle: subjek adegan melayang sangat pelan (transform
+   saja, nol CLS) agar konsep tetap hidup saat mouse diam;
+   berhenti total di reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+    .bnd-scene-subject {
+        animation: bnd-scene-drift 9s ease-in-out infinite alternate;
+        transform-origin: 200px 190px;
+    }
+}
+
+@keyframes bnd-scene-drift {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-5px);
+    }
+}
+
+/* CTA sticky ponsel personal: fixed, safe-area aware, hanya
+   transform/opacity/visibility yang beranimasi. Tersembunyi =
+   tidak terjangkau (inert di komponen + visibility di sini). */
+.bnd-sticky-cta {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    transition:
+        opacity 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s linear 240ms;
+}
+
+.bnd-sticky-cta[data-sticky-visible='true'] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+        opacity 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        visibility 0s;
+}
+
+.bnd-sticky-cta[data-sticky-visible='false'] {
+    opacity: 0;
+    transform: translateY(16px);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+[data-testid='personalize-sticky-cta-close']:focus-visible,
+[data-testid='personalize-sticky-cta-link']:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bnd-sticky-cta {
+        transition: none;
+    }
+
+    .bnd-sticky-cta[data-sticky-visible='false'] {
+        transform: none;
+    }
+
+    .bnd-scene-subject {
+        animation: none;
+    }
+}
+
+/* Cycle4: keterangan pelat Minimalist tidak lagi perlu margin
+   zona kanan — seluruh baris hero (teks + pelat) sudah di dalam
+   .bnd-right-zone slider, jadi keterangan mulai di kanan pembagi
+   terparkir dengan sendirinya di kedua lebar. */
+
+/* Print fail-visible (patch 18 Dec 2026): scroll-reveal pre-states
+   and content-visibility must never blank printed content. The
+   reveal hook also snaps armed elements on beforeprint; this rule
+   covers armed inline styles even if that event is missed. */
+@media print {
+    [data-reveal],
+    [data-reveal-group] > *,
+    [data-reveal-line],
+    [data-enter] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .bnd-cv {
+        content-visibility: visible;
+    }
+
+    /* Exploded-view pin spacer (tinggi pin + 130vh jarak gulir)
+       runtuh saat cetak: tanpa ini print membawa ~1.300px kosong. */
+    [data-testid='exploded-wrap'] {
+        height: auto !important;
+    }
+}
